@@ -1,0 +1,13 @@
+id,class_name,r,g,b
+0,Sky,135,206,235
+1,Building,128,0,0
+2,Pole,192,192,128
+3,Road,128,64,128
+4,Pavement,60,40,222
+5,Tree,34,139,34
+6,SignSymbol,255,215,0
+7,Fence,190,153,153
+8,Car,220,20,60
+9,Pedestrian,255,105,180
+10,Bicyclist,0,255,255
+11,Unlabelled,0,0,0
