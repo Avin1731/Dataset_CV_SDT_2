@@ -1,6 +1,8 @@
 # Tugas Computer Vision — Image Segmentation (Pemetaan Objek Jalan Raya)
 
-Repositori dataset, *segmentation mask* (label), data uji pribadi, dan bobot model terlatih untuk proyek **Semantic Segmentation: Pemetaan Objek Adegan Jalan Raya (*Road Scene Segmentation*)** pada mata kuliah **Computer Vision (Teori: Sains Data Terapan)**.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Avin1731/Dataset_CV_SDT_2/blob/main/ImageSegmentation_540133_541440_542159_535871.ipynb)
+
+Repositori notebook, dataset, *segmentation mask* (label), data uji pribadi, dan bobot model terlatih untuk proyek **Semantic Segmentation: Pemetaan Objek Adegan Jalan Raya (*Road Scene Segmentation*)** pada mata kuliah **Computer Vision (Teori: Sains Data Terapan)**.
 
 ---
 
@@ -14,8 +16,9 @@ Repositori dataset, *segmentation mask* (label), data uji pribadi, dan bobot mod
 
 ## Informasi Proyek
 * **Topik:** Semantic Segmentation — Pemetaan Objek Adegan Jalan Raya (*Road Scene Segmentation*)
-* **Arsitektur:** U-Net dengan Encoder ResNet-34 (*Pretrained ImageNet*)
+* **Arsitektur:** U-Net dengan Encoder ResNet-34 (*Pretrained ImageNet*, 24,44 juta parameter)
 * **Dataset Utama:** CamVid (*Cambridge-driving Labeled Video Database*)
+* **Notebook Eksperimen:** [`ImageSegmentation_540133_541440_542159_535871.ipynb`](ImageSegmentation_540133_541440_542159_535871.ipynb)
 * **Judul Paper Referensi:** *U-Net: Convolutional Networks for Biomedical Image Segmentation* (Ronneberger et al., 2015)
 * **Link Paper:** [ArXiv (1505.04597)](https://arxiv.org/abs/1505.04597)
 * **Library Model Pretrained:** [GitHub — segmentation_models.pytorch](https://github.com/qubvel/segmentation_models.pytorch)
@@ -28,16 +31,17 @@ Repositori dataset, *segmentation mask* (label), data uji pribadi, dan bobot mod
 ```text
 Dataset_CV_SDT_2/
 ├── DATASET/
-│   ├── train/                 # 367 gambar latih RGB adegan jalan raya (.png)
-│   └── test/                  # 233 gambar uji RGB adegan jalan raya (.png)
+│   ├── train/                                                # 367 gambar latih RGB adegan jalan raya (.png)
+│   └── test/                                                 # 233 gambar uji RGB adegan jalan raya (.png)
 ├── LABELS/
-│   ├── train/                 # 367 segmentation mask latih (ID piksel 0–11, .png)
-│   └── test/                  # 233 segmentation mask uji (ID piksel 0–11, .png)
-├── DATASET-PRIVATE/           # 5 gambar uji jalanan pribadi (.jpeg)
-├── train_labels.csv           # Pemetaan pasangan gambar & mask data latih
-├── test_labels.csv            # Pemetaan pasangan gambar & mask data uji
-├── class_dict.csv             # Kamus 12 kelas CamVid beserta palet warna RGB
-├── best_camvid_unet.pth       # Bobot model U-Net (ResNet-34) terbaik (~93,4 MB)
+│   ├── train/                                                # 367 segmentation mask latih (ID piksel 0–11, .png)
+│   └── test/                                                 # 233 segmentation mask uji (ID piksel 0–11, .png)
+├── DATASET-PRIVATE/                                          # 5 gambar uji jalanan pribadi (.jpeg)
+├── train_labels.csv                                          # Pemetaan pasangan gambar & mask data latih
+├── test_labels.csv                                           # Pemetaan pasangan gambar & mask data uji
+├── class_dict.csv                                            # Kamus 12 kelas CamVid beserta palet warna RGB
+├── best_camvid_unet.pth                                      # Bobot model U-Net (ResNet-34) terbaik (~93,4 MB)
+├── ImageSegmentation_540133_541440_542159_535871.ipynb       # Notebook Google Colab lengkap
 └── README.md
 ```
 
@@ -49,7 +53,7 @@ Dataset_CV_SDT_2/
 | :--- | :--- | :--- | --: |
 | **Train** | `DATASET/train/` | `LABELS/train/` | 367 |
 | **Test** | `DATASET/test/` | `LABELS/test/` | 233 |
-| **Private** | `DATASET-PRIVATE/` | *(Uji inferensi)* | 5 |
+| **Private** | `DATASET-PRIVATE/` | *(Uji inferensi Before–After)* | 5 |
 
 Setiap piksel pada berkas mask di `LABELS/` bernilai bilangan bulat `0–11` yang mewakili kelas objek berikut (terdokumentasi pula di [`class_dict.csv`](class_dict.csv)):
 
@@ -68,12 +72,37 @@ Setiap piksel pada berkas mask di `LABELS/` bernilai bilangan bulat `0–11` yan
 | `10` | **Bicyclist** | Pesepeda | Cyan | `(0, 255, 255)` |
 | `11` | **Unlabelled** | Tidak berlabel *(diabaikan saat evaluasi)* | Hitam | `(0, 0, 0)` |
 
-Format file `train_labels.csv` dan `test_labels.csv`:
-```csv
-image,label_mask
-DATASET/train/0001TP_006690.png,LABELS/train/0001TP_006690.png
-DATASET/train/0001TP_006720.png,LABELS/train/0001TP_006720.png
-```
+---
+
+## Hasil Pelatihan & Evaluasi
+
+Pelatihan dilakukan di **Google Colab (GPU Tesla T4)** selama **25 epoch** dengan resolusi input `352 × 480`, kombinasi loss `0.5 × CrossEntropyLoss + 0.5 × DiceLoss` (`ignore_index=11`), optimizer `AdamW`, dan `CosineAnnealingLR`.
+
+### 1. Ringkasan Performa Model
+| Split Evaluasi | Jumlah Gambar | Pixel Accuracy | Mean IoU (mIoU) |
+| :--- | --: | --: | --: |
+| **Validation Best** *(Epoch 24/25)* | 101 | `94.35%` | `73.26%` |
+| **Test Set (Akhir)** | 233 | **`89.28%`** | **`63.66%`** |
+
+### 2. Skor IoU per Kelas pada Test Set (233 gambar)
+| Kelas | IoU (%) |
+| :--- | --: |
+| **Sky** | 91.93% |
+| **Road** | 89.63% |
+| **Building** | 81.19% |
+| **Car** | 76.23% |
+| **Tree** | 74.14% |
+| **Pavement** | 68.33% |
+| **Bicyclist** | 58.63% |
+| **Pedestrian** | 52.69% |
+| **SignSymbol** | 43.46% |
+| **Fence** | 39.95% |
+| **Pole** | 24.04% |
+
+*(Objek berukuran besar dan dominan seperti `Sky`, `Road`, `Building`, `Car`, dan `Tree` mencapai IoU tinggi di atas 74%, sedangkan objek tipis/kecil seperti `Pole` dan `Fence` lebih menantang pada resolusi `352 × 480`.)*
+
+### 3. Uji Coba Dataset Private (5 Gambar)
+Model berhasil diuji pada 5 foto jalanan pribadi di folder `DATASET-PRIVATE/` dengan visualisasi **Before (Foto Asli)** vs **After (Peta Segmen & Overlay Warna)** serta kalkulasi proporsi luas objek per gambar (selengkapnya tersedia pada Sel 11 di notebook).
 
 ---
 
